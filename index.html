@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Matrimonial NN Teaching Canvas V8</title>
+<style>
+:root{--bg:#0b1220;--panel:#111827;--panel2:#0f172a;--line:rgba(255,255,255,.14);--text:#e5e7eb;--muted:#9ca3af;--blue:#38bdf8;--purple:#8b5cf6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;--cream:#f8fafc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif;overflow:hidden}
+.page{height:100vh;display:grid;grid-template-rows:78px 38px 1fr 118px;gap:6px;padding:4px;min-width:1300px}
+.topRibbon{display:grid;grid-template-columns:200px 220px 220px minmax(360px,1fr) 315px;gap:6px}
+.ribbonCard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 8px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:900;font-size:14px}
+.brand h1{font-size:12px;line-height:1.05;margin:0}.brand p{margin:2px 0 0;color:#bfdbfe;font-size:10px}
+.controlTitle{font-size:11px;font-weight:900;color:#dbeafe;margin-bottom:4px}.controlLine{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:6px;font-size:10px;color:var(--muted)}input[type=range]{width:100%}
+.btnGrid{margin-top:5px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}button{border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.08);color:var(--text);font-weight:800;padding:5px 6px;cursor:pointer;white-space:nowrap;font-size:10px;line-height:1.1}
+button.primary{background:linear-gradient(135deg,var(--blue),var(--purple));border:0}button.danger{background:rgba(239,68,68,.22)}
+.titleCard{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(139,92,246,.24));position:relative}.titleCard h2{margin:0;font-size:14px}.titleCard p{margin:4px 0 0;color:#cbd5e1;font-size:10px}.titleCard > button.primary{position:absolute;right:8px;top:20px;width:96px;padding:6px 8px;font-size:10px}
+.formulaCard{background:var(--cream);color:#0f172a;font-family:Consolas,monospace;font-size:10px;line-height:1.3}
+.summaryStrip{display:grid;grid-template-columns:repeat(6,1fr) repeat(5,.82fr) 1.35fr;gap:4px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:4px 6px}.metric span{font-size:8px;color:var(--muted);display:block;line-height:1}.metric b{display:block;margin-top:1px;font-size:11px;line-height:1.05}.compactMetric{padding:4px 6px}.compactMetric b{font-size:11px}.lossMetric{display:grid;grid-template-rows:auto auto auto;gap:2px}.lossMetric b{margin-top:0}.lossMetric .lossbar{margin-top:0;height:4px}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;display:grid;grid-template-columns:125px 88px 440px 250px 90px 110px minmax(420px,1fr)}
+.boardHeader{position:absolute;top:8px;height:32px;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.25);border-radius:9px;color:#fecdd3;font-family:Consolas,monospace;font-size:12px;font-weight:800;padding:8px 10px;z-index:4}
+.oldHeader{left:218px;width:675px}.newHeader{right:10px;width:calc(100% - 1020px);min-width:460px;color:#dbeafe;background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.22);font-family:Segoe UI,Arial,sans-serif}
+.boardCol{position:relative;padding-top:48px;border-right:1px solid rgba(255,255,255,.08);overflow:hidden}.boardCol:last-child{border-right:0}
+.xnode,.hnode,.ynode{position:absolute;border:1px solid var(--line);display:grid;place-items:center;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:3}
+.xnode{left:22px;width:72px;height:44px;border-radius:12px;background:rgba(56,189,248,.13);border-color:rgba(56,189,248,.32)}
+.hnode{left:6px;width:72px;height:38px;border-radius:11px;background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.36)}
+.ynode{left:12px;top:210px;width:86px;height:58px;border-radius:15px;background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.38)}
+.xnode .n,.hnode .n,.ynode .n{font-size:12px;font-weight:900}.xnode .v,.hnode .v,.ynode .v{font-size:9px;color:var(--muted);margin-top:2px}
+.tableWrap,.newTableWrap{height:100%;overflow:hidden}table{width:100%;border-collapse:collapse;font-size:11px}th,td{height:32px;border-bottom:1px solid rgba(255,255,255,.10);padding:5px 7px;text-align:right;white-space:nowrap}th{background:#0b1220;color:#bfdbfe;font-size:11px}th:first-child,td:first-child{text-align:left;color:#dbeafe;font-weight:900}.outOnly th,.outOnly td{text-align:center}
+.outputFormulaSmall{position:absolute;left:6px;right:6px;bottom:32px;height:74px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:9px;padding:6px;font-family:Consolas,monospace;font-size:9px;line-height:1.3;overflow:hidden}.wideOutput{position:absolute;left:6px;right:6px;bottom:6px;height:22px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-family:Consolas,monospace;font-size:9px;overflow:hidden}
+.recordGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 8px 0}.recBox{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px}.recBox span{display:block;font-size:9px;color:var(--muted)}.recBox b{display:block;margin-top:4px;font-size:13px}
+.lossBox{margin:8px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px}.lossBox span{font-size:10px;color:var(--muted)}.lossBox b{display:block;font-size:13px;margin-top:2px}.lossbar{height:7px;background:rgba(255,255,255,.10);border-radius:99px;margin-top:4px;overflow:hidden}.lossbar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--red),var(--orange),var(--green))}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.line{stroke:rgba(255,255,255,.14);stroke-width:1}.hotF{stroke:var(--blue);stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(56,189,248,.9))}.hotB{stroke:var(--orange);stroke-width:2.4;filter:drop-shadow(0 0 4px rgba(245,158,11,.9))}.flash{animation:flash .5s ease}@keyframes flash{0%{background:rgba(245,158,11,.28)}100%{background:transparent}}
+.status{position:absolute;left:10px;right:10px;bottom:6px;height:24px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.28);border-radius:8px;padding:5px 8px;color:#bbf7d0;font-size:10px;font-weight:800;z-index:5}
+.flow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;background:#f8fafc;border:1px solid #d1d5db;border-radius:12px;padding:8px 10px 18px;overflow:hidden}.stage{position:relative;border:3px solid #16a34a;border-radius:9px;min-height:70px;padding:8px 8px 7px;color:#0f172a;background:#fff}.stage.active{border-color:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.22);transform:translateY(-3px)}.stage h3{margin:0 0 3px;color:#15803d;font-size:12px;line-height:1.05;white-space:nowrap}.stage pre{margin:0;font-family:Consolas,monospace;font-size:8.5px;line-height:1.08;white-space:pre-wrap;max-height:33px;overflow:hidden}.num{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;border:3px solid #16a34a;display:grid;place-items:center;color:#16a34a;background:#fff;font-weight:900;font-size:13px}
+
+.stageBadge{
+  position:absolute;
+  right:116px;
+  bottom:8px;
+  height:21px;
+  min-width:120px;
+  border:1px solid rgba(34,197,94,.35);
+  background:rgba(34,197,94,.12);
+  color:#bbf7d0;
+  border-radius:8px;
+  padding:4px 7px;
+  font-size:9px;
+  font-weight:900;
+  text-align:center;
+}
+.boardFocus{
+  outline:3px solid rgba(245,158,11,.85);
+  outline-offset:-3px;
+  box-shadow:inset 0 0 0 9999px rgba(245,158,11,.045),0 0 24px rgba(245,158,11,.25);
+}
+.oldFocus{
+  background:rgba(56,189,248,.055)!important;
+}
+.newFocus{
+  background:rgba(34,197,94,.060)!important;
+}
+.zFocus{
+  background:rgba(167,139,250,.060)!important;
+}
+.yFocus{
+  background:rgba(245,158,11,.065)!important;
+}
+
+
+/* Next refinement additions */
+.modeButtons{
+  position:absolute;
+  left:10px;
+  bottom:7px;
+  display:flex;
+  gap:5px;
+  max-width:245px;
+}
+.modeButtons button{
+  width:auto;
+  padding:4px 7px;
+  font-size:9px;
+  line-height:1;
+  border-radius:7px;
+  background:rgba(255,255,255,.09);
+}
+.oldTone{
+  background:rgba(56,189,248,.035)!important;
+}
+.newTone{
+  background:rgba(34,197,94,.040)!important;
+}
+.inc{
+  color:#86efac!important;
+  font-weight:900;
+}
+.dec{
+  color:#fca5a5!important;
+  font-weight:900;
+}
+.same{
+  color:#e5e7eb!important;
+}
+.h1Calc{
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:31px;
+  height:24px;
+  background:rgba(56,189,248,.08);
+  border:1px solid rgba(56,189,248,.22);
+  border-radius:8px;
+  padding:5px 8px;
+  color:#dbeafe;
+  font-family:Consolas,monospace;
+  font-size:9px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  z-index:5;
+}
+body.compactMode .flow{
+  display:none;
+}
+body.compactMode .page{
+  grid-template-rows:78px 38px 1fr 0px;
+}
+body.compactMode .h1Calc{
+  bottom:8px;
+}
+body.compactMode .status{
+  display:none;
+}
+body.detailMode .flow{
+  grid-template-rows:1fr;
+}
+body.detailMode .stage{
+  min-height:112px;
+}
+body.detailMode .stage pre{
+  max-height:68px;
+  font-size:10px;
+}
+body.detailMode .page{
+  grid-template-rows:78px 38px 1fr 160px;
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topRibbon">
+    <div class="ribbonCard brand"><div class="logo">NN</div><div><h1>Matrimonial<br>NN Lab</h1><p>Full-width teaching canvas</p></div></div>
+    <div class="ribbonCard"><div class="controlTitle">Learning Rate</div><div class="controlLine"><b id="lrText">0.000050</b><input id="lr" type="range" min="0.000005" max="0.001000" step="0.000005" value="0.000050"></div></div>
+    <div class="ribbonCard"><div class="controlTitle">Animation Speed</div><div class="controlLine"><b id="speedText">350 ms</b><input id="speed" type="range" min="80" max="5000" step="20" value="350"></div><div class="btnGrid"><button class="primary" id="stepBtn">One Update</button><button id="autoBtn">Auto</button><button id="epochBtn">Epoch</button><button class="danger" id="resetBtn">Reset</button></div></div>
+    <div class="ribbonCard titleCard"><h2>Backpropagation Visual Simulator</h2><p>Inputs → H neurons → OLD weights → Z/ReLU → output W → Y_pred → NEW weights</p><div class="stageBadge" id="stageBadge">Stage: Ready</div><div class="modeButtons"><button onclick="setMode('compact')">Compact</button><button onclick="setMode('teaching')">Teaching</button><button onclick="setMode('detail')">Full Detail</button></div><button class="primary" onclick="downloadCSV()">Download CSV</button></div>
+    <div class="ribbonCard formulaCard">Y_pred_scaled = V1H1 + V2H2 + ... + V10H10 + b_out<br>Y_pred = Y_pred_scaled × 100<br>NEW = OLD - learning_rate × gradient</div>
+  </header>
+  <section class="summaryStrip">
+    <div class="metric"><span>Records</span><b>10000</b></div>
+    <div class="metric"><span>Next Record Index</span><b id="idxText">0</b></div>
+    <div class="metric"><span>Updates Done</span><b id="updText">0</b></div>
+    <div class="metric"><span>Prediction</span><b id="predText">0</b></div>
+    <div class="metric"><span>Actual Y</span><b id="actualText">0</b></div>
+    <div class="metric"><span>Batch Size</span><b>1</b></div>
+    <div class="metric compactMetric"><span>X1 Age</span><b id="rx1">0</b></div>
+    <div class="metric compactMetric"><span>X2 Edu</span><b id="rx2">0</b></div>
+    <div class="metric compactMetric"><span>X3 Loc</span><b id="rx3">0</b></div>
+    <div class="metric compactMetric"><span>X4 Life</span><b id="rx4">0</b></div>
+    <div class="metric compactMetric"><span>Actual Y</span><b id="ry">0</b></div>
+    <div class="metric lossMetric"><span>Current Loss = (Y_pred - Y)<sup>2</sup></span><b id="lossText">0</b><div class="lossbar"><i id="lossBar"></i></div></div>
+  </section>
+  <main class="board" id="board">
+    <svg id="svg"></svg><div class="boardHeader oldHeader">OLD weights used in this loop: w1 × X1 + w2 × X2 + w3 × X3 + w4 × X4 + b = Z</div><div class="boardHeader newHeader">NEW values after backpropagation</div>
+    <div class="boardCol" id="xArea"><div class="xnode" id="x1" style="top:58px"><div><div class="n">X1</div><div class="v">0</div></div></div><div class="xnode" id="x2" style="top:158px"><div><div class="n">X2</div><div class="v">0</div></div></div><div class="xnode" id="x3" style="top:258px"><div><div class="n">X3</div><div class="v">0</div></div></div><div class="xnode" id="x4" style="top:358px"><div><div class="n">X4</div><div class="v">0</div></div></div></div>
+    <div class="boardCol" id="hArea"><div id="hNodes"></div></div>
+    <div class="boardCol oldTone" id="oldMatrixArea"><div class="tableWrap"><table><thead><tr><th>H</th><th>old w1</th><th>old w2</th><th>old w3</th><th>old w4</th><th>old b</th></tr></thead><tbody id="wTable"></tbody></table></div></div>
+    <div class="boardCol" id="zReluArea"><div class="tableWrap"><table><thead><tr><th>H</th><th>Z</th><th>H=ReLU(Z)</th></tr></thead><tbody id="hTable"></tbody></table></div></div>
+    <div class="boardCol" id="outputWArea"><div class="tableWrap outOnly"><table><thead><tr><th>old Output W</th></tr></thead><tbody id="outWTable"></tbody></table></div></div>
+    <div class="boardCol" id="yArea"><div class="ynode" id="y"><div><div class="n">Y_pred</div><div class="v">0</div></div></div><div class="outputFormulaSmall" id="outputFormula"></div></div>
+    <div class="boardCol newTone" id="newArea"><div class="newTableWrap"><table><thead><tr><th>H</th><th>new w1</th><th>new w2</th><th>new w3</th><th>new w4</th><th>new b</th><th>new Output W</th></tr></thead><tbody id="newTable"></tbody></table></div><div class="wideOutput" id="wideOutputFormula"></div></div>
+    <div class="h1Calc" id="h1Calc">H1 live calculation will appear here.</div><div class="status" id="stageStatus">Ready: OLD weights are loaded. Click One Update to see each stage.</div>
+  </main>
+  <section class="flow" id="flow">
+    <div class="stage" id="stage1"><h3>Old weights</h3><pre id="stageText1">w1,w2,w3,w4,b
+old output W</pre><div class="num">1</div></div>
+    <div class="stage" id="stage2"><h3>Calculate Z</h3><pre id="stageText2">Z = w1X1+w2X2
++w3X3+w4X4+b</pre><div class="num">2</div></div>
+    <div class="stage" id="stage3"><h3>Z values</h3><pre id="stageText3">Z1, Z2, Z3...</pre><div class="num">3</div></div>
+    <div class="stage" id="stage4"><h3>H = ReLU(Z)</h3><pre id="stageText4">if Z>0 H=Z
+else H=0</pre><div class="num">4</div></div>
+    <div class="stage" id="stage5"><h3>Old output W</h3><pre id="stageText5">V1,V2...V10</pre><div class="num">5</div></div>
+    <div class="stage" id="stage6"><h3>Calculate Y</h3><pre id="stageText6">Y = Σ(Vi×Hi)+b</pre><div class="num">6</div></div>
+    <div class="stage" id="stage7"><h3>Backprop update</h3><pre id="stageText7">new W = old W
+- lr×gradient</pre><div class="num">7</div></div>
+    <div class="stage" id="stage8"><h3>Next loop</h3><pre id="stageText8">new becomes old</pre><div class="num">8</div></div>
+  </section>
+</div>
+<script>
+const HIDDEN=10, INPUTS=4, RECORDS=10000;let data=[],W=[],B=[],V=[],Bout=0,oldW=[],oldB=[],oldV=[],idx=0,updates=0,lastZ=[],lastH=[],lastPred=0,lastLoss=0,auto=false,timer=null;const $=id=>document.getElementById(id),rand=(a,b)=>a+Math.random()*(b-a),relu=x=>Math.max(0,x),reluD=x=>x>0?1:0,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function genData(){data=[];for(let i=0;i<RECORDS;i++){let x1=rand(20,100),x2=rand(20,100),x3=rand(20,100),x4=rand(20,100);let y=.24*x1+.28*x2+.18*x3+.30*x4+8*Math.sin(x1/18)+5*Math.tanh((x4-55)/18)+.03*(x2*x4/100)-6*Math.max(0,(45-x3)/45)+rand(-4,4);data.push({x:[x1,x2,x3,x4],y:clamp(y,0,100)})}}
+function resetWeights(){W=[];B=[];V=[];for(let h=0;h<HIDDEN;h++){W[h]=[];for(let j=0;j<INPUTS;j++)W[h][j]=rand(-.7,.7);B[h]=rand(-.2,.2);V[h]=rand(-.7,.7)}Bout=rand(-.1,.1);snapshotOld()}
+function snapshotOld(){oldW=W.map(r=>r.slice());oldB=B.slice();oldV=V.slice()}
+function sx(x){return x.map(v=>v/100)}
+function forward(raw){const x=sx(raw),z=[],h=[];for(let i=0;i<HIDDEN;i++){let s=B[i];for(let j=0;j<INPUTS;j++)s+=W[i][j]*x[j];z[i]=s;h[i]=relu(s)}let ps=Bout;for(let i=0;i<HIDDEN;i++)ps+=V[i]*h[i];return{z,h,predScaled:ps,pred:ps*100}}
+function trainOne(){snapshotOld();const r=data[idx],lr=parseFloat($("lr").value),out=forward(r.x),ys=r.y/100,err=out.predScaled-ys,d=2*err,x=sx(r.x);for(let h=0;h<HIDDEN;h++)V[h]-=lr*(d*out.h[h]);Bout-=lr*d;for(let h=0;h<HIDDEN;h++){const dz=d*oldV[h]*reluD(out.z[h]);for(let j=0;j<INPUTS;j++)W[h][j]-=lr*(dz*x[j]);B[h]-=lr*dz}lastZ=out.z;lastH=out.h;lastPred=out.pred;lastLoss=(out.pred-r.y)**2;updates++;idx=(idx+1)%data.length;render(true)}
+function render(changed=false){const r=data[idx],out=forward(r.x);lastZ=out.z;lastH=out.h;lastPred=out.pred;lastLoss=(out.pred-r.y)**2;$("rx1").textContent=r.x[0].toFixed(1);$("rx2").textContent=r.x[1].toFixed(1);$("rx3").textContent=r.x[2].toFixed(1);$("rx4").textContent=r.x[3].toFixed(1);$("ry").textContent=r.y.toFixed(1);$("actualText").textContent=r.y.toFixed(2);$("predText").textContent=out.pred.toFixed(2);$("idxText").textContent=idx;$("updText").textContent=updates;$("lossText").textContent=lastLoss.toFixed(2);$("lossBar").style.width=clamp(Math.sqrt(lastLoss),0,100)+"%";["x1","x2","x3","x4"].forEach((id,i)=>$(id).querySelector(".v").textContent=r.x[i].toFixed(1));$("y").querySelector(".v").textContent=out.pred.toFixed(2);renderHNodes();renderTables(changed);renderOutput();updateStages();draw("")}
+function renderHNodes(){const d=$("hNodes");d.innerHTML="";for(let h=0;h<HIDDEN;h++){const n=document.createElement("div");n.className="hnode";n.id="h"+(h+1);n.style.top=(34+h*39)+"px";n.innerHTML=`<div><div class="n">H${h+1}</div><div class="v">${lastH[h].toFixed(3)}</div></div>`;d.appendChild(n)}}
+function row(c,h){return `<tr class="${c?'flash':''}">${h}</tr>`}
+function clsNew(newVal, oldVal){
+  const d = newVal - oldVal;
+  if(Math.abs(d) < 0.0000001) return "same";
+  return d > 0 ? "inc" : "dec";
+}
+function tdNew(newVal, oldVal){
+  return `<td class="${clsNew(newVal, oldVal)}">${newVal.toFixed(4)}</td>`;
+}
+function renderTables(c){
+  let wt="",ht="",ot="",nt="";
+  for(let h=0;h<HIDDEN;h++){
+    wt+=row(c,`<td>H${h+1}</td><td>${oldW[h][0].toFixed(4)}</td><td>${oldW[h][1].toFixed(4)}</td><td>${oldW[h][2].toFixed(4)}</td><td>${oldW[h][3].toFixed(4)}</td><td>${oldB[h].toFixed(4)}</td>`);
+    ht+=row(c,`<td>H${h+1}</td><td>${lastZ[h].toFixed(4)}</td><td>${lastH[h].toFixed(4)}</td>`);
+    ot+=row(c,`<td>${oldV[h].toFixed(4)}</td>`);
+    nt+=`<tr class="${c?'flash':''}">
+      <td>H${h+1}</td>
+      ${tdNew(W[h][0], oldW[h][0])}
+      ${tdNew(W[h][1], oldW[h][1])}
+      ${tdNew(W[h][2], oldW[h][2])}
+      ${tdNew(W[h][3], oldW[h][3])}
+      ${tdNew(B[h], oldB[h])}
+      ${tdNew(V[h], oldV[h])}
+    </tr>`;
+  }
+  $("wTable").innerHTML=wt;
+  $("hTable").innerHTML=ht;
+  $("outWTable").innerHTML=ot;
+  $("newTable").innerHTML=nt;
+}
+function renderOutput(){
+  $("outputFormula").textContent=`Y_scaled = Σ(Vi×Hi)+b\n\nY = ${lastPred.toFixed(2)}`;
+  $("wideOutputFormula").textContent=`Output: Y_pred = ${lastPred.toFixed(2)} | Loss = ${lastLoss.toFixed(2)} | Next loop: NEW values become OLD values`;
+  renderH1Calculation();
+}
+function renderH1Calculation(){
+  const r=data[idx];
+  if(!r || !oldW[0]) return;
+  const xs = r.x.map(v => v/100);
+  const z =
+    oldW[0][0]*xs[0] +
+    oldW[0][1]*xs[1] +
+    oldW[0][2]*xs[2] +
+    oldW[0][3]*xs[3] +
+    oldB[0];
+  const h = Math.max(0,z);
+  const el = $("h1Calc");
+  if(el){
+    el.textContent =
+      `H1 live: Z1 = (${oldW[0][0].toFixed(3)}×${xs[0].toFixed(3)}) + (${oldW[0][1].toFixed(3)}×${xs[1].toFixed(3)}) + (${oldW[0][2].toFixed(3)}×${xs[2].toFixed(3)}) + (${oldW[0][3].toFixed(3)}×${xs[3].toFixed(3)}) + ${oldB[0].toFixed(3)} = ${z.toFixed(4)} | H1 = ReLU(${z.toFixed(4)}) = ${h.toFixed(4)}`;
+  }
+}
+function updateStages(){let h1=oldW[0]||W[0],n1=W[0]||[0,0,0,0];$("stageText1").textContent=`H1 old:\nw1=${h1[0].toFixed(3)}\nw2=${h1[1].toFixed(3)}\nV1=${oldV[0].toFixed(3)}`;$("stageText3").textContent=`Z1=${lastZ[0].toFixed(3)}\nZ2=${lastZ[1].toFixed(3)}\nZ3=${lastZ[2].toFixed(3)}`;$("stageText4").textContent=`H1=${lastH[0].toFixed(3)}\nH2=${lastH[1].toFixed(3)}\nH3=${lastH[2].toFixed(3)}`;$("stageText5").textContent=`V1=${oldV[0].toFixed(3)}\nV2=${oldV[1].toFixed(3)}\nV3=${oldV[2].toFixed(3)}`;$("stageText6").textContent=`Y=${lastPred.toFixed(2)}\nLoss=${lastLoss.toFixed(2)}`;$("stageText7").textContent=`H1 new:\nw1=${n1[0].toFixed(3)}\nw2=${n1[1].toFixed(3)}\nV1=${V[0].toFixed(3)}`;$("stageText8").textContent=`Next:\nOLD = NEW\nupdates=${updates}`}
+function draw(mode){const svg=$("svg");svg.innerHTML="";const cls=mode==="f"?"hotF":mode==="b"?"hotB":"";const br=$("board").getBoundingClientRect();function p(id,side){const r=$(id).getBoundingClientRect();if(side==="r")return{x:r.right-br.left,y:r.top-br.top+r.height/2};if(side==="l")return{x:r.left-br.left,y:r.top-br.top+r.height/2};return{x:r.left-br.left+r.width/2,y:r.top-br.top+r.height/2}}function line(a,b){const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",a.x);l.setAttribute("y1",a.y);l.setAttribute("x2",b.x);l.setAttribute("y2",b.y);l.setAttribute("class","line "+cls);svg.appendChild(l)}["x1","x2","x3","x4"].forEach(x=>{for(let h=1;h<=HIDDEN;h++)line(p(x,"r"),p("h"+h,"l"))});for(let h=1;h<=HIDDEN;h++){line(p("h"+h,"r"),{x:213,y:p("h"+h).y});line({x:995,y:64+h*32},p("y","l"))}}
+
+function clearBoardFocus(){
+  ["oldMatrixArea","zReluArea","outputWArea","yArea","newArea","xArea","hArea"].forEach(id=>{
+    const el=$(id);
+    if(el) el.classList.remove("boardFocus","oldFocus","newFocus","zFocus","yFocus");
+  });
+}
+function focusBoard(ids,cls){
+  clearBoardFocus();
+  ids.forEach(id=>{
+    const el=$(id);
+    if(el){
+      el.classList.add("boardFocus");
+      if(cls) el.classList.add(cls);
+    }
+  });
+}
+
+function setStage(n,msg){
+  for(let i=1;i<=8;i++) $("stage"+i).classList.toggle("active",i===n);
+  $("stageStatus").textContent=msg;
+  const badge=$("stageBadge");
+  if(badge) badge.textContent = n>0 ? `Stage ${n}/8` : "Stage: Ready";
+
+  if(n===1) focusBoard(["oldMatrixArea","outputWArea"],"oldFocus");
+  else if(n===2) focusBoard(["xArea","oldMatrixArea"],"oldFocus");
+  else if(n===3) focusBoard(["zReluArea"],"zFocus");
+  else if(n===4) focusBoard(["zReluArea","hArea"],"zFocus");
+  else if(n===5) focusBoard(["outputWArea"],"oldFocus");
+  else if(n===6) focusBoard(["yArea"],"yFocus");
+  else if(n===7) focusBoard(["newArea"],"newFocus");
+  else if(n===8) focusBoard(["newArea","oldMatrixArea"],"newFocus");
+  else clearBoardFocus();
+}
+async function step(){let sp=parseInt($("speed").value);setStage(1,"Stage 1: OLD weights are used.");await sleep(sp);setStage(2,"Stage 2: Calculate Z.");draw("f");await sleep(sp);setStage(3,"Stage 3: Z values ready.");await sleep(sp);setStage(4,"Stage 4: ReLU creates H.");await sleep(sp);setStage(5,"Stage 5: Output weights combine H.");await sleep(sp);setStage(6,"Stage 6: Calculate Y_pred and loss.");await sleep(sp);setStage(7,"Stage 7: Backprop creates NEW weights.");draw("b");await sleep(sp);trainOne();setStage(8,"Stage 8: NEW weights become OLD for next loop.")}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}function autoTrain(){auto=!auto;$("autoBtn").classList.toggle("primary",auto);$("autoBtn").textContent=auto?"Stop":"Auto";if(auto){setStage(7,"Auto Train: repeated OLD → NEW updates.");timer=setInterval(trainOne,Math.max(10,parseInt($("speed").value)/5))}else clearInterval(timer)}function epoch(){for(let i=0;i<RECORDS;i++)trainOne()}function resetAll(){clearInterval(timer);auto=false;$("autoBtn").textContent="Auto";$("autoBtn").classList.remove("primary");idx=0;updates=0;genData();resetWeights();render();setStage(0,"Ready: OLD weights are loaded. Click One Update to see each stage.")}
+function downloadCSV(){let csv="PairId,AgeMatch,EducationCareerMatch,LocationMatch,LifestyleMatch,CompatibilityScore\n";data.forEach((r,i)=>csv+=`${i+1},${r.x[0].toFixed(3)},${r.x[1].toFixed(3)},${r.x[2].toFixed(3)},${r.x[3].toFixed(3)},${r.y.toFixed(3)}\n`);const blob=new Blob([csv],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="synthetic_matrimonial_10000_records.csv";a.click();URL.revokeObjectURL(url)}
+
+function setMode(mode){
+  document.body.classList.remove("compactMode","detailMode");
+  if(mode === "compact") document.body.classList.add("compactMode");
+  if(mode === "detail") document.body.classList.add("detailMode");
+}
+
+$("stepBtn").onclick=step;$("autoBtn").onclick=autoTrain;$("epochBtn").onclick=epoch;$("resetBtn").onclick=resetAll;$("lr").oninput=()=>$("lrText").textContent=parseFloat($("lr").value).toFixed(6);$("speed").oninput=()=>$("speedText").textContent=$("speed").value+" ms";resetAll();
+</script>
+</body>
+</html>
